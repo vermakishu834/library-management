@@ -1,0 +1,66 @@
+<%- include('partials/header') %>
+
+<section class="wall">
+  <div class="top">
+    <div>
+      <h1>Members</h1>
+      <p class="summary">
+        <% if (members.length === 0) { %>
+          No members yet. Add the first person who will borrow books.
+        <% } else { %>
+          <%= members.length %> <%= members.length === 1 ? 'person' : 'people' %> can borrow books.
+        <% } %>
+      </p>
+    </div>
+    <button type="button" class="button" data-open-form>Add member</button>
+  </div>
+</section>
+
+<% if (members.length > 0) { %>
+  <section class="page">
+    <table>
+      <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Books with them</th><th><span class="hidden">Actions</span></th></tr></thead>
+      <tbody>
+        <% for (const member of members) { const held = loans[member.id] ?? []; %>
+          <tr id="member-<%= member.id %>">
+            <td class="main-cell"><%= member.name %></td>
+            <td><%= member.email %></td>
+            <td><%= member.phone %></td>
+            <td>
+              <% if (held.length === 0) { %>None<% } else { %>
+                <ul class="held">
+                  <% for (const issue of held) { %>
+                    <li><span class="swatch <%= cloth(issue.book) %>"></span><%= issue.book?.title ?? 'Deleted book' %></li>
+                  <% } %>
+                </ul>
+              <% } %>
+            </td>
+            <td class="actions">
+              <a href="/issues?member=<%= member.id %>" aria-label="Issue book to <%= member.name %>">Issue book</a>
+              <a href="/members/<%= member.id %>/edit" aria-label="Edit <%= member.name %>">Edit</a>
+              <form method="post" action="/members/<%= member.id %>/delete" onsubmit="return confirm('Delete this member?')">
+                <button class="link danger" aria-label="Delete <%= member.name %>">Delete</button>
+              </form>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </section>
+<% } %>
+
+<dialog aria-labelledby="form-title" <% if (form) { %>data-start-open="/members"<% } %>>
+  <form method="post" action="/members<%= form?.id ? '/' + form.id : '' %>">
+    <h2 id="form-title"><%= form?.id ? 'Edit member' : 'Add member' %></h2>
+    <% if (error) { %><p class="form-error" role="alert"><%= error %></p><% } %>
+    <label>Name <input name="name" value="<%= form?.name %>" required autofocus></label>
+    <label>Email <input name="email" type="email" value="<%= form?.email %>" required></label>
+    <label>Phone <input name="phone" type="tel" pattern="[0-9]{10}" title="10 digits" value="<%= form?.phone %>" required></label>
+    <div class="form-actions">
+      <button class="button"><%= form?.id ? 'Save changes' : 'Add member' %></button>
+      <button type="button" class="link" data-close-form>Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<%- include('partials/footer') %>

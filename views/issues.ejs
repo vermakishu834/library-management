@@ -1,0 +1,79 @@
+<%- include('partials/header') %>
+<% const late = active.filter((issue) => issue.fine > 0).length; %>
+
+<section class="wall">
+  <h1>Issue &amp; return</h1>
+  <p class="summary">
+    <% if (active.length === 0) { %>
+      Every book is on the shelf.
+    <% } else { %>
+      <%= active.length %> <%= active.length === 1 ? 'book is' : 'books are' %> out<%= late ? `, ${late} overdue` : '' %>.
+    <% } %>
+  </p>
+  <form class="issue-form" method="post" action="/issues">
+    <label>Member
+      <select name="member" required>
+        <option value="">Choose a member</option>
+        <% for (const member of members) { %>
+          <option value="<%= member.id %>" <% if (member.id === chosenMember) { %>selected<% } %>><%= member.name %> (<%= member.email %>)</option>
+        <% } %>
+      </select>
+    </label>
+    <label>Book
+      <select name="book" required <% if (chosenMember) { %>autofocus<% } %>>
+        <option value="">Choose an available book</option>
+        <% for (const book of books) { %>
+          <option value="<%= book.id %>"><%= book.title %> (<%= book.available %> left)</option>
+        <% } %>
+      </select>
+    </label>
+    <button class="button">Issue book</button>
+  </form>
+</section>
+
+<section class="page">
+  <h2>Out now</h2>
+  <% if (active.length === 0) { %>
+    <p>Issue a book above and its slip will appear here.</p>
+  <% } else { %>
+    <ul class="slips">
+      <% for (const issue of active) { %>
+        <li id="slip-<%= issue.id %>" class="slip <%= cloth(issue.book) %>">
+          <div>
+            <h3><%= issue.book?.title ?? 'Deleted book' %></h3>
+            <p><%= issue.member?.name ?? 'Deleted member' %></p>
+            <p class="quiet">Issued <%= formatDate(issue.issuedAt) %></p>
+          </div>
+          <p class="stamp <%= issue.fine ? 'stamp-late' : '' %>">
+            <span><%= issue.fine ? 'Was due' : 'Due' %></span>
+            <strong><%= formatDate(issue.dueAt) %></strong>
+          </p>
+          <form method="post" action="/issues/<%= issue.id %>/return">
+            <button class="button">Return book</button>
+            <% if (issue.fine) { %><span class="late">Collect ₹<%= issue.fine %> fine</span><% } %>
+          </form>
+        </li>
+      <% } %>
+    </ul>
+  <% } %>
+
+  <% if (history.length > 0) { %>
+    <h2>Recently returned</h2>
+    <table>
+      <thead><tr><th>Book</th><th>Member</th><th>Issued</th><th>Returned</th><th>Fine</th></tr></thead>
+      <tbody>
+        <% for (const issue of history) { %>
+          <tr>
+            <td class="main-cell"><span class="swatch <%= cloth(issue.book) %>"></span><%= issue.book?.title ?? 'Deleted book' %></td>
+            <td><%= issue.member?.name ?? 'Deleted member' %></td>
+            <td class="issued-on"><%= formatDate(issue.issuedAt) %></td>
+            <td class="returned-on"><%= formatDate(issue.returnedAt) %></td>
+            <td><%= issue.fine ? `₹${issue.fine}` : 'No fine' %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<%- include('partials/footer') %>
