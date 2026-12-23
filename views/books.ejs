@@ -5,7 +5,7 @@
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 %>
 
-<section class="wall wall-shelf">
+<section class="wall <%= books.length > 0 ? 'wall-shelf' : '' %>">
   <div class="top">
     <div>
       <h1>Books</h1>
@@ -22,10 +22,12 @@
     <button type="button" class="button" data-open-form>Add book</button>
   </div>
 
-  <form class="search" action="/books">
-    <input type="search" name="search" value="<%= search %>" aria-label="Search books" placeholder="Search by title, author or ISBN">
-    <button class="button">Search</button>
-  </form>
+  <% if (books.length > 0 || search) { %>
+    <form class="search" action="/books">
+      <input type="search" name="search" value="<%= search %>" aria-label="Search books" placeholder="Search by title, author or ISBN">
+      <button class="button">Search</button>
+    </form>
+  <% } %>
 
   <% if (books.length > 0) { %>
     <ul class="shelf" aria-label="Shelf">

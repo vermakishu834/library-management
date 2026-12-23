@@ -1,0 +1,19 @@
+# Hosts the site on Render's free plan: https://render.com/docs/free
+services:
+  - type: web
+    name: library-management
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /login
+    envVars:
+      - key: NODE_VERSION
+        value: 24.24.0
+      - key: TZ # due dates follow Indian time
+        value: Asia/Kolkata
+      - key: ADMIN_PASSWORD # Render asks for these two when you deploy
+        sync: false
+      - key: MONGO_URL
+        sync: false

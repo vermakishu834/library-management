@@ -10,10 +10,13 @@
 <body>
   <header class="bar">
     <a class="brand" href="/books">Library</a>
+    <% if (locals.loggedIn) { %>
     <nav aria-label="Main">
       <% for (const [href, label] of [['/books', 'Books'], ['/members', 'Members'], ['/issues', 'Issue & return']]) { %>
         <a href="<%= href %>" <% if (label === title) { %>aria-current="page"<% } %>><%= label %></a>
       <% } %>
+      <form method="post" action="/logout"><button class="link">Log out</button></form>
     </nav>
+    <% } %>
   </header>
   <main>

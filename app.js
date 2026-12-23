@@ -5,6 +5,9 @@ const explainError = require('./explain-error');
 
 const app = express();
 
+// The host's proxy adds the visitor's address, which the login limit needs.
+app.set('trust proxy', 1);
+
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.static(path.join(__dirname, 'public')));
@@ -14,6 +17,7 @@ app.locals.formatDate = (date) => date.toLocaleDateString('en-IN', { dateStyle: 
 // Gives each book its own binding colour, the same one on every page.
 app.locals.cloth = (book) => (book ? `cloth-${parseInt(book.id.slice(-2), 16) % 7}` : 'cloth-none');
 
+app.use(require('./auth'));
 app.get('/', (req, res) => res.redirect('/books'));
 app.use('/books', require('./routes/books'));
 app.use('/members', require('./routes/members'));
@@ -31,7 +35,9 @@ app.use((err, req, res, next) => {
 });
 
 async function start() {
-  await mongoose.connect(process.env.MONGO_URL || 'mongodb://127.0.0.1:27017/library');
+  await mongoose.connect(process.env.MONGO_URL || 'mongodb://127.0.0.1:27017', {
+    dbName: 'library',
+  });
   console.log('MongoDB connected');
 
   const port = process.env.PORT || 3000;
