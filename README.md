@@ -1,8 +1,12 @@
 # Library Management
 
+**Live site: https://library-management-zpat.onrender.com**
+
+The site needs the admin password. It sleeps when nobody visits, so the first visit can take about a minute to open.
+
 Books, members, and issue/return with late fines. Built with Node.js, Express, MongoDB (Mongoose) and EJS.
 
-## Run it
+## Run it on your own computer
 
 Needs Node.js 22.9 or newer and MongoDB running on your computer.
 
